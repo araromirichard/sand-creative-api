@@ -1,0 +1,55 @@
+# Render blueprint — deploys the API as a web service + a managed Postgres.
+# Create via: Render dashboard → New → Blueprint → point at this repo.
+services:
+  - type: web
+    name: sand-creative-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci && npm run build && npx puppeteer browsers install chrome
+    startCommand: npm run db:migrate && npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: RENDER
+        value: "true"
+      - key: PORT
+        value: "10000"
+      - key: PUPPETEER_CACHE_DIR
+        value: /opt/render/.cache/puppeteer
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sand-creative-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: WEB_ORIGINS
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: COOKIE_DOMAIN
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: ENQUIRY_NOTIFY_TO
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+
+databases:
+  - name: sand-creative-db
+    plan: basic-256mb
+    region: frankfurt
+    postgresMajorVersion: "16"
