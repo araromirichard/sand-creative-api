@@ -4,7 +4,7 @@ services:
   - type: web
     name: sand-creative-api
     runtime: node
-    plan: starter
+    plan: free
     region: frankfurt
     branch: main
     buildCommand: npm ci && npm run build && npx puppeteer browsers install chrome
@@ -50,6 +50,6 @@ services:
 
 databases:
   - name: sand-creative-db
-    plan: basic-256mb
+    plan: free
     region: frankfurt
     postgresMajorVersion: "16"
