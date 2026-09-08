@@ -41,6 +41,8 @@ export const createProjectBody = z.object({
   body: z.string().max(20000).optional(),
   coverImageUrl: z.string().url().optional(),
   coverImagePublicId: z.string().optional(),
+  invoiceUrl: z.string().url().optional(),
+  invoicePublicId: z.string().optional(),
   status: z.enum(projectStatus.enumValues).default("COMPLETED"),
   publishStatus: z.enum(publishStatus.enumValues).default("DRAFT"),
   featured: z.boolean().default(false),

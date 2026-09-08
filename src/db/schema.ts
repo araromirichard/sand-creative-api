@@ -111,6 +111,8 @@ export const projects = pgTable(
         body: text("body"),
         coverImageUrl: text("cover_image_url"),
         coverImagePublicId: text("cover_image_public_id"),
+        invoiceUrl: text("invoice_url"),
+        invoicePublicId: text("invoice_public_id"),
         status: projectStatus("status").notNull().default("COMPLETED"),
         publishStatus: publishStatus("publish_status").notNull().default("DRAFT"),
         featured: boolean("featured").notNull().default(false),

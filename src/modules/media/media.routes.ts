@@ -10,7 +10,7 @@ adminMediaRouter.use(authRequired);
 
 const signBody = z.object({
   /** optional sub-folder, e.g. "projects", "promotions", "clients" */
-  folder: z.enum(["projects", "promotions", "clients", "misc"]).default("misc"),
+  folder: z.enum(["projects", "promotions", "clients", "invoices", "misc"]).default("misc"),
 });
 
 /** POST /api/admin/media/sign — returns a signed direct-upload payload for the browser. */
