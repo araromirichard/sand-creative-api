@@ -1,21 +1,19 @@
-import type { Browser } from "puppeteer";
-import puppeteer from "puppeteer";
-import { env } from "../env.js";
+import chromium from "@sparticuz/chromium";
+import type { Browser } from "puppeteer-core";
+import puppeteer from "puppeteer-core";
 
 let browserPromise: Promise<Browser> | null = null;
 
 async function getBrowser(): Promise<Browser> {
   if (!browserPromise) {
-    browserPromise = puppeteer.launch({
-      headless: true,
-      executablePath: env.PUPPETEER_EXECUTABLE_PATH,
-      args: [
-        "--no-sandbox",
-        "--disable-setuid-sandbox",
-        "--disable-dev-shm-usage",
-        "--font-render-hinting=none",
-      ],
-    });
+    browserPromise = (async () => {
+      const executablePath = await chromium.executablePath();
+      return puppeteer.launch({
+        args: chromium.args,
+        executablePath,
+        headless: true,
+      });
+    })();
     browserPromise.catch(() => {
       browserPromise = null;
     });
@@ -28,7 +26,7 @@ export async function renderHtmlToPdf(html: string): Promise<Buffer> {
   const browser = await getBrowser();
   const page = await browser.newPage();
   try {
-    await page.setContent(html, { waitUntil: "networkidle0" });
+    await page.setContent(html, { waitUntil: "load" });
     await page.evaluateHandle("document.fonts.ready");
     const pdf = await page.pdf({
       format: "Letter",
