@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { env } from "../env.js";
 import { amountInWords, computeTotals } from "../lib/money.js";
 import { slugify } from "../lib/slug.js";
@@ -161,12 +161,12 @@ async function main() {
   }
   console.log(`  ✓ ${PROJECTS.length} projects`);
 
-  // Clients
+  // Clients — idempotent by name (no unique index, so check first)
   for (const [i, name] of CLIENTS.entries()) {
-    await db
-      .insert(clients)
-      .values({ name, sortOrder: i })
-      .onConflictDoNothing();
+    const [existing] = await db.select({ id: clients.id }).from(clients).where(eq(clients.name, name)).limit(1);
+    if (!existing) {
+      await db.insert(clients).values({ name, featured: true, sortOrder: i });
+    }
   }
   console.log(`  ✓ ${CLIENTS.length} clients`);
 
