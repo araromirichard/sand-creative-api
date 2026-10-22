@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { Router } from "express";
 import { z } from "zod";
 import { db } from "../../db/client.js";
-import { invoiceItems, invoiceStatus, invoices } from "../../db/schema.js";
+import { invoiceItems, invoiceStatus, invoices, quotations } from "../../db/schema.js";
 import { env } from "../../env.js";
 import { toDocInput } from "../../lib/documents.js";
 import { mailLayout, sendMail } from "../../lib/email.js";
@@ -26,6 +26,7 @@ const itemInput = z.object({
 const upsertBody = z.object({
   number: z.string().trim().max(60).optional(),
   status: z.enum(invoiceStatus.enumValues).optional(),
+  quotationId: z.string().optional().nullable(),
   clientId: z.string().optional(),
   clientName: z.string().trim().min(1).max(200),
   clientAddress: z.string().trim().max(400).optional(),
@@ -48,12 +49,13 @@ const upsertBody = z.object({
 async function loadFull(id: string) {
   const [row] = await db.select().from(invoices).where(eq(invoices.id, id)).limit(1);
   if (!row) throw AppError.notFound("Invoice not found");
-  const items = await db
-    .select()
-    .from(invoiceItems)
-    .where(eq(invoiceItems.invoiceId, id))
-    .orderBy(invoiceItems.position);
-  return { ...row, items };
+  const [items, quotationRow] = await Promise.all([
+    db.select().from(invoiceItems).where(eq(invoiceItems.invoiceId, id)).orderBy(invoiceItems.position),
+    row.quotationId
+      ? db.select({ number: quotations.number }).from(quotations).where(eq(quotations.id, row.quotationId)).limit(1)
+      : Promise.resolve([]),
+  ]);
+  return { ...row, items, quotationNumber: (quotationRow as { number: string }[])[0]?.number ?? null };
 }
 
 const asDocItems = (items: Awaited<ReturnType<typeof loadFull>>["items"]) =>
@@ -122,6 +124,7 @@ adminInvoicesRouter.post(
         .values({
           number,
           status: body.status ?? "DRAFT",
+          quotationId: body.quotationId ?? null,
           clientId: body.clientId,
           clientName: body.clientName,
           clientAddress: body.clientAddress,

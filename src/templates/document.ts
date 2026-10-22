@@ -183,6 +183,14 @@ export function renderDocumentHtml(doc: DocInput): string {
     font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 9px; border-radius: 3px; }
   .status-paid { color: #1f7a1f; border-color: #1f7a1f; }
   .status-void { color: #b23a3a; border-color: #b23a3a; }
+
+  .watermark {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    font-size: 160px; font-weight: 900; letter-spacing: 0.12em;
+    color: rgba(31, 122, 31, 0.13); text-transform: uppercase;
+    white-space: nowrap; pointer-events: none; user-select: none; z-index: 50;
+  }
 </style>
 </head>
 <body>
@@ -193,7 +201,7 @@ export function renderDocumentHtml(doc: DocInput): string {
 
   ${
     doc.status === "PAID"
-      ? '<div class="status-tag status-paid">Paid</div>'
+      ? '<div class="status-tag status-paid">Paid</div><div class="watermark">PAID</div>'
       : doc.status === "VOID"
         ? '<div class="status-tag status-void">Void</div>'
         : ""
